@@ -280,6 +280,24 @@ retaining per-agent /64 accountability.
 
 # HCGA Specification
 
+## Hash Algorithm
+
+This profile uses SHA-256 as defined in FIPS PUB 180-4 for all hash
+operations. SHA-256 is applied in two distinct roles:
+
+- **Subnet hash** (§5.2): full 256-bit output, leftmost n bits used as
+  subnet bits.  Input is `aggregate_bytes || prefix_modifier ||
+  public_key_SPKI_DER` in that order, with no padding between fields.
+
+- **IID hash** (§5.4): output truncated to the leftmost 8 bytes (64 bits),
+  used as Hash1 in the RFC 3972 procedure.  Input is the CGA Parameters
+  structure as defined in [RFC3972] §4, with `hcga_prefix_bytes` as the
+  subnet prefix field.
+
+No other hash function is defined for this profile.  A future profile
+wishing to use a different hash function MUST register a new CGA SEC value
+per [RFC4982].
+
 ## Parameters
 
 HCGA takes the following inputs:
@@ -288,7 +306,7 @@ HCGA takes the following inputs:
 - **modifier**: 128-bit value (as in RFC 3972; see §5.7 and §6)
 - **prefix_modifier**: 128-bit value, initially random (see §5.7)
 - **aggregate**: IPv6 prefix of length L, where L < 64 (operator-controlled)
-- **hash_alg**: SHA-256 (required for this profile)
+- **hash_alg**: SHA-256 (FIPS PUB 180-4), as specified in §5.1
 - **Sec**: the CGA SEC value assigned to this profile (TBD1, §10.1)
 
 ## Subnet Bit Derivation
@@ -503,7 +521,10 @@ as with any provider-independent prefix assignment.
 Within a Kubernetes cluster or datacenter fabric, the CNI plugin (Calico,
 Cilium with BGP enabled) installs per-/64 routes for active agents. Each
 agent's HCGA /64 is programmed as a host route into the pod's network
-namespace.
+namespace. Deterministic per-host prefix assignment from hardware identifiers
+is already practiced in some datacenter ECMP pool allocations; HCGA
+formalizes and cryptographically hardens that pattern by deriving the prefix
+from the same key that signs the agent's traffic.
 
 ## RPKI Alignment
 
@@ -539,13 +560,35 @@ carries no more information than any other address in the aggregate.
 
 The subnet bits are the leftmost n = 64-L bits of a SHA-256 output. The
 binding between a /64 prefix and a key is therefore n bits strong, not 256
-bits strong. In particular, for a /48 aggregate an attacker who wishes to
-derive a valid HCGA address inside a victim's /64 needs only to generate
-candidate key pairs (or candidate prefix modifiers for a key of their own)
-until the 16-bit subnet hash matches -- approximately 2^16 trials, which is
-trivial. The subnet bits do not prevent a second key from occupying a
-given /64; they only make it impossible for an address to be a valid
-HCGA address without some key that hashes to its prefix.
+bits strong.
+
+**Preimage cost.** An attacker who wishes to derive a valid HCGA address
+inside a *specific* victim's /64 must find a key (or prefix modifier) whose
+subnet hash matches a chosen n-bit value.  For a /48 aggregate (n = 16),
+this requires approximately 2^16 trials -- trivial with current hardware.
+
+**Birthday bound.** Under a birthday attack, a collision between *any two
+active keys* in the same aggregate becomes probable after approximately
+sqrt(2^n) simultaneously registered keys.  For a /48 aggregate (n = 16)
+this threshold is approximately 2^8 = 256 concurrent workloads.
+Deployments that expect more than O(2^(n/2)) concurrently registered keys
+in a single aggregate SHOULD shorten the aggregate prefix to widen the
+subnet bit field.  For example, a /32 aggregate provides n = 32 subnet bits,
+raising the birthday bound to approximately 2^16 active keys -- sufficient
+for large-scale containerized deployments.
+
+The /64 boundary is a fixed constraint of this profile: RFC 3972 defines
+the `subnet_prefix` field as exactly 8 bytes, so the per-agent prefix MUST
+end on a /64 boundary.  Extending the cryptographically derived field beyond
+the /64 (e.g., to a /80 or /96 per-agent prefix) would require a different
+IID derivation procedure incompatible with RFC 3972 and is out of scope for
+this document.  Operators needing a larger subnet bit field SHOULD use a
+shorter aggregate prefix rather than attempting to extend the derivation into
+the IID space.
+
+The subnet bits do not prevent a second key from occupying a given /64; they
+only make it impossible for an address to be a valid HCGA address without
+some key that hashes to its prefix.
 
 Consequently, the forensic claim "this /64 belongs to key K" cannot be made
 from the address alone. It can only be made by a verifier that holds a
@@ -589,9 +632,11 @@ deploying HCGA where individual privacy is a concern.
 
 ## IPR Status of RFC 3972
 
-RFC 3972 carries IETF IPR disclosures (ipr/676, KAME). Any standards-track
-work extending RFC 3972 must address these encumbrances. This document takes
-no position on IPR; that determination belongs to the IETF Standards Process.
+RFC 3972 carries IETF IPR disclosures (see
+<https://datatracker.ietf.org/ipr/676/> and the associated KAME disclosure).
+Any standards-track work extending RFC 3972 must address these encumbrances.
+This document takes no position on IPR; that determination belongs to the
+IETF Standards Process.
 
 ## Hardware Root of Trust Scope
 
@@ -622,9 +667,9 @@ addresses transitive attestation across workload boundaries.
 identifies a hash function and a security parameter. This document
 requests the assignment of one value from that registry:
 
-| Sec value | Hash function | Security parameter | Reference |
-|---|---|---|---|
-| TBD1 | SHA-256 | 0 | This document |
+| Sec value | Hash function            | Security parameter | Reference     |
+|-----------|--------------------------|--------------------|-|-------------|
+| TBD1      | SHA-256 (FIPS PUB 180-4) | 0                  | This document |
 
 The assigned value is to replace "TBD1" throughout this document. The
 public key type is not encoded in the Sec value; this profile uses ECDSA
