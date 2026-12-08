@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-06T06:58:43.226954+00:00",
+  "timestamp": "2026-12-08T10:38:53.246936+00:00",
   "repo": "buraglio/draft-buraglio-6man-hcga",
   "labels": [
     {
@@ -207,6 +207,34 @@
       "mergeCommit": {
         "oid": "9a1cda9f4272ad3ea76fadf4253486bfef8a2aac"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 6,
+      "id": "PR_kwDOVSQ8o88AAAABU7GlTQ",
+      "title": "Updates from ietf 127",
+      "url": "https://github.com/buraglio/draft-buraglio-6man-hcga/pull/6",
+      "state": "OPEN",
+      "author": "buraglio",
+      "authorAssociation": "OWNER",
+      "assignees": [
+        "buraglio"
+      ],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-12-07T20:01:41Z",
+      "updatedAt": "2026-12-07T20:02:05Z",
+      "baseRepository": "buraglio/draft-buraglio-6man-hcga",
+      "baseRefName": "main",
+      "baseRefOid": "62df162cc279a23728940d6278e6bb81f222559d",
+      "headRepository": "buraglio/draft-buraglio-6man-hcga",
+      "headRefName": "updates-from-ietf-127",
+      "headRefOid": "ce077440d8d742ef2ef6f205fb7f432f0abfe6d5",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
