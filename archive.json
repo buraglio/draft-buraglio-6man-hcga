@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-22T06:19:54.632181+00:00",
+  "timestamp": "2026-12-24T05:43:05.190269+00:00",
   "repo": "buraglio/draft-buraglio-6man-hcga",
   "labels": [
     {
@@ -224,7 +224,7 @@
       "labels": [],
       "body": "",
       "createdAt": "2026-12-07T20:01:41Z",
-      "updatedAt": "2026-12-07T20:02:05Z",
+      "updatedAt": "2026-12-23T21:15:29Z",
       "baseRepository": "buraglio/draft-buraglio-6man-hcga",
       "baseRefName": "main",
       "baseRefOid": "62df162cc279a23728940d6278e6bb81f222559d",
@@ -236,7 +236,61 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOVSQ8o88AAAABgp1FcQ",
+          "commit": {
+            "abbreviatedOid": "84fc50f"
+          },
+          "author": "ayourtch",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T20:18:17Z",
+          "updatedAt": "2026-12-23T20:18:17Z",
+          "comments": [
+            {
+              "originalPosition": 57,
+              "body": "Given this update - It seems like a few other paragraphs might need to be updated, as they seem to have security-ish flavour ?\n\nHere's what my computer friend flagged:\n\nPlaces that implicitly assume protection\n\n\u00a76, multiple addresses. It says \"any address in the agent's /64 is attributable to the same hardware key via the prefix verification step\". That credits the prefix check with attribution, which contradicts \u00a79.2. Attribution comes from the registry record, not the check. [datatracker.ietf.org](https://datatracker.ietf.org/doc/html/draft-buraglio-6man-hcga)\n\u00a79.3, privacy. It says \"Any two HCGA addresses that share the same /64 are attributable to the same hardware key\", and that the /64 is permanently bound to the key. This is true only if the registry enforces one key per /64. Without that, squatters and self-collisions make it false. [datatracker.ietf.org](https://datatracker.ietf.org/doc/html/draft-buraglio-6man-hcga)\n\u00a79.2, \"self-checking\" record. It names this as HCGA's added value: \"the record is self-checking\". This is the most substantive hidden assumption. A record that someone forged or swapped is also self-checking after 2^16 grinding. That includes a malicious or compromised registry operator. So the self-check catches accidental corruption, not an adversary, and the draft should say that. [datatracker.ietf.org](https://datatracker.ietf.org/doc/html/draft-buraglio-6man-hcga)\n\u00a79.2, per-/64 policy before any registry lookup. The bits are used to apply policy here, and the draft accepts the squatting exposure. That trade-off is honest, but it should be stated as: anyone can get treated under a victim's /64 policy for about 2^16 work.\n\u00a71 and \u00a78, framing. \u00a71 says \"The /64 subnet identifies the agent at the routing level.\" \u00a78 calls the chain ROA \u2192 ASN \u2192 aggregate \u2192 HCGA /64 \u2192 IID \"verifiable\". The aggregate-to-/64 link in that chain is verifiable only through the registry, yet it reads as if it were cryptographic. [datatracker.ietf.org](https://datatracker.ietf.org/doc/html/draft-buraglio-6man-hcga)\nAbstract. It says the full 128-bit value is \"a deterministic function of a public key\". That is correct, but many keys map to each address. Readers may hear \"unique to the key\".",
+              "createdAt": "2026-12-23T20:18:17Z",
+              "updatedAt": "2026-12-23T20:18:17Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSQ8o88AAAABgp5f0g",
+          "commit": {
+            "abbreviatedOid": "ce07744"
+          },
+          "author": "ayourtch",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "This echoes more with a general question I had when I read the document: is my understanding correct that this is merely a predictable algorithm for allocating the subnet bits ? it doesn't seem to carry any security value, from what I can see - and as such, one might simplify things by using a non-cryptographic hash like crc32c ? (though it won't have the flavour of being \"HCGA\" anymore...) This is the promised stupid question :)",
+          "createdAt": "2026-12-23T20:23:16Z",
+          "updatedAt": "2026-12-23T20:23:16Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOVSQ8o88AAAABgqjgug",
+          "commit": {
+            "abbreviatedOid": "ce07744"
+          },
+          "author": "buraglio",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T21:15:29Z",
+          "updatedAt": "2026-12-23T21:15:29Z",
+          "comments": [
+            {
+              "originalPosition": 57,
+              "body": "It needs the crypto backend for verifiability. That's a big part of another piece that isn't really addressed here, but the requirement for mathematically verifying against something like a TPM is key to the usefulness. ",
+              "createdAt": "2026-12-23T21:15:29Z",
+              "updatedAt": "2026-12-23T21:15:29Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
