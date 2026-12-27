@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T05:43:05.190269+00:00",
+  "timestamp": "2026-12-27T05:16:50.151807+00:00",
   "repo": "buraglio/draft-buraglio-6man-hcga",
   "labels": [
     {
@@ -224,7 +224,7 @@
       "labels": [],
       "body": "",
       "createdAt": "2026-12-07T20:01:41Z",
-      "updatedAt": "2026-12-23T21:15:29Z",
+      "updatedAt": "2026-12-24T18:50:44Z",
       "baseRepository": "buraglio/draft-buraglio-6man-hcga",
       "baseRefName": "main",
       "baseRefOid": "62df162cc279a23728940d6278e6bb81f222559d",
@@ -287,6 +287,26 @@
               "body": "It needs the crypto backend for verifiability. That's a big part of another piece that isn't really addressed here, but the requirement for mathematically verifying against something like a TPM is key to the usefulness. ",
               "createdAt": "2026-12-23T21:15:29Z",
               "updatedAt": "2026-12-23T21:15:29Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSQ8o88AAAABg241Aw",
+          "commit": {
+            "abbreviatedOid": "84fc50f"
+          },
+          "author": "ayourtch",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T18:50:44Z",
+          "updatedAt": "2026-12-24T18:50:44Z",
+          "comments": [
+            {
+              "originalPosition": 57,
+              "body": "Hmm, I had a long chat with my Claude about this, and I am still missing something... https://claude.ai/artifact/Jpn4qk5eQhUCE3fi4Hvato#c30d2454-4e5b - from whichever angle I look, the load-bearing bit for the security of this approach seems to be the registry, but once the registry is in, randomly generating IID/subnet and then registering it works roughly as well ? ",
+              "createdAt": "2026-12-24T18:50:44Z",
+              "updatedAt": "2026-12-24T18:50:44Z"
             }
           ]
         }
